@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Kitchen</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #38261e;
+  background: #fff7ed;
+}
+
+header {
+  background: #742e20;
+  color: white;
+  padding: 24px 20px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: 40px;
+  margin: 30px 0 5px;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 18px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  background: #a23f24;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.filter {
+  background: #f2dfcc;
+  color: #742e20;
+}
+
+.filter.active {
+  background: #742e20;
+  color: white;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.dish {
+  width: calc(50% - 7.5px);
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.photo {
+  height: 150px;
+  background: #f5e6d6;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+.photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info { padding: 12px; }
+
+h3 { margin: 0 0 8px; }
+
+.price { font-weight: bold; }
+
+.info button { width: 100%; }
+
+#order, #receipt {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 25px;
+}
+
+.order-row {
+  border-bottom: 1px solid #eedfd5;
+  padding: 12px 0;
+}
+
+.order-row button {
+  margin-left: 6px;
+}
+
+#submitOrder { width: 100%; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+
+@media (min-width: 650px) {
+  .dish {
+    width: calc((100% - 30px) / 3);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<nav>
+<a href="index.html">← KV Web Studio</a>
+<a href="#order">Order (<span id="count">0</span>)</a>
+</nav>
+
+<h1>KV Kitchen</h1>
+<p>Fresh food. Good taste.</p>
+
+</header>
+
+<main>
+
+<h2>Our Menu</h2>
+
+<div class="filters">
+
+<button class="filter active" onclick="showMenu('All',this)">All</button>
+
+<button class="filter" onclick="showMenu('Breakfast',this)">Breakfast</button>
+
+<button class="filter" onclick="showMenu('Lunch',this)">Lunch</button>
+
+<button class="filter" onclick="showMenu('Dinner',this)">Dinner</button>
+
+</div>
+
+<div id="menu" class="menu"></div>
+
+<section id="order">
+
+<h2>Your Order</h2>
+
+<div id="items"></div>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<button id="submitOrder" onclick="placeOrder()">
+Place Demo Order
+</button>
+
+<p>Practice menu. No real orders or payments.</p>
+
+</section>
+
+<section id="receipt" hidden>
+
+<h2>Demo order confirmed!</h2>
+
+<p id="receiptText"></p>
+
+<p>This is a practice order only.</p>
+
+</section>
+
+</main>
+
+<footer>KV Kitchen · Demo by KV Web Studio</footer>
+
+<script>
+
+var dishes = [
+  {
+    name: "Pancakes",
+    category: "Breakfast",
+    price: 99,
+    icon: "🥞",
+    photo: "https://images.unsplash.com/photo-1565299543923-37dd37887442?w=500&fit=crop"
+  },
+  {
+    name: "Pizza",
+    category: "Lunch",
+    price: 199,
+    icon: "🍕",
+    photo: "https://images.unsplash.com/photo-1712460840521-04846c6b1c8b?w=500&fit=crop"
+  },
+  {
+    name: "Pasta",
+    category: "Dinner",
+    price: 149,
+    icon: "🍝",
+    photo: "https://images.unsplash.com/photo-1611270629569-8b357cb88da9?w=500&fit=crop"
+  }
+];
+
+var order = [0, 0, 0];
+
+function showMenu(category, button) {
+
+  if (button) {
+    var filters = document.querySelectorAll(".filter");
+
+    for (var j = 0; j < filters.length; j++) {
+      filters[j].classList.remove("active");
+    }
+
+    button.classList.add("active");
+  }
+
+  var html = "";
+
+  dishes.forEach(function(d, i) {
+
+    if (category === "All" || category === d.category) {
+
+      html += '<article class="dish">' +
+      '<div class="photo">' + d.icon +
+      '<img src="' + d.photo + '" alt="' + d.name + '" onerror="this.style.display=\'none\'"></div>' +
+      '<div class="info"><h3>' + d.name + '</h3>' +
+      '<p>' + d.category + '</p>' +
+      '<p class="price">₹' + d.price + '</p>' +
+      '<button onclick="changeOrder(' + i + ',1)">Add to Order</button></div></article>';
+
+    }
+  });
+
+  document.getElementById("menu").innerHTML = html;
+}
+
+function changeOrder(i, amount) {
+
+  order[i] = Math.max(0, order[i] + amount);
+
+  document.getElementById("receipt").hidden = true;
+
+  showOrder();
+}
+
+function showOrder() {
+
+  var html = "";
+  var total = 0;
+  var count = 0;
+
+  dishes.forEach(function(d, i) {
+
+    if (order[i] > 0) {
+
+      count += order[i];
+      total += d.price * order[i];
+
+      html += '<div class="order-row">' +
+      d.name + ' × ' + order[i] + ' — ₹' +
+      (d.price * order[i]) +
+      '<button aria-label="Add one" onclick="changeOrder(' + i + ',1)">+</button>' +
+      '<button aria-label="Remove one" onclick="changeOrder(' + i + ',-1)">−</button></div>';
+
+    }
+  });
+
+  document.getElementById("items").innerHTML =
+  html || "<p>Your order is empty.</p>";
+
+  document.getElementById("total").textContent = total;
+
+  document.getElementById("count").textContent = count;
+
+  document.getElementById("submitOrder").disabled = count === 0;
+
+}
+
+function placeOrder() {
+
+  var total = 0;
+  var count = 0;
+
+  dishes.forEach(function(d, i) {
+
+    total += order[i] * d.price;
+    count += order[i];
+
+  });
+
+  if (!count) return;
+
+  document.getElementById("receiptText").textContent =
+  count + " item(s) · Demo bill: ₹" + total;
+
+  order = [0, 0, 0];
+
+  showOrder();
+
+  document.getElementById("receipt").hidden = false;
+
+  document.getElementById("receipt").scrollIntoView();
+
+}
+
+showMenu("All");
+showOrder();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>KV Web Studio</title>
+
+<style>
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #0b1220;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 0;
+}
+
+nav {
+  background: #1e293b;
+  padding: 20px 5px;
+  position: sticky;
+  top: 0;
+}
+
+nav a {
+  color: lightgreen;
+  text-decoration: none;
+  margin: 7px;
+}
+
+section {
+  padding: 30px 20px;
+  scroll-margin-top: 70px;
+}
+
+h1, h2 {
+  color: lightgreen;
+}
+
+img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+button {
+  background: lightgreen;
+  color: black;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.service {
+  background: #1e293b;
+  border: 1px solid lightgreen;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px auto;
+  max-width: 350px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.demo {
+  color: lightgreen;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+footer {
+  background: #1e293b;
+  padding: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+
+</nav>
+
+<section id="home">
+
+<img src="logo.jpg" alt="KV Web Studio">
+
+<h1>Welcome to KV Web Studio</h1>
+
+<p>Modern Website Development</p>
+
+<button onclick="location.hash='services'">
+View Services
+</button>
+
+</section>
+
+<section id="services">
+
+<h2>Our Services</h2>
+
+<details class="service">
+
+<summary>Shop Website</summary>
+
+<p>Product details and shop information.</p>
+
+</details>
+
+<a class="demo" href="shop.html">
+Open Shop Demo
+</a>
+
+<details class="service">
+
+<summary>Restaurant Website</summary>
+
+<p>Menu, prices and opening hours.</p>
+
+</details>
+
+<a class="demo" href="restaurant.html">
+Open Restaurant Demo
+</a>
+
+<details class="service">
+
+<summary>Coaching Website</summary>
+
+<p>Classes, subjects and timings.</p>
+
+</details>
+
+<a class="demo" href="coaching.html">
+Open Coaching Demo
+</a>
+
+</section>
+
+<section id="about">
+
+<h2>About Us</h2>
+
+<p>KV Web Studio is a web design project focused on modern and mobile-friendly websites.</p>
+
+</section>
+
+<section id="contact">
+
+<h2>Contact Us</h2>
+
+<p>Instagram: @kv_webstudio</p>
+
+</section>
+
+<footer>
+
+<p>© 2026 KV Web Studio</p>
+
+</footer>
+
+</body>
+</html>

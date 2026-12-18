@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV Shop</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5f3;
+  color: #15332a;
+}
+
+header {
+  background: #103e32;
+  color: white;
+  padding: 20px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+}
+
+h1 { margin: 25px 0 8px; }
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #b8ccc1;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.product {
+  width: calc(50% - 7px);
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.photo {
+  height: 150px;
+  background: #e3ebe6;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+.photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info { padding: 12px; }
+
+h3 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+button {
+  background: #146b4d;
+  color: white;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.info button { width: 100%; }
+
+#cart, #checkout, #receipt {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 25px;
+}
+
+.cart-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e8e4;
+}
+
+.cart-row button { margin-left: 7px; }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#checkoutButton, #orderButton {
+  width: 100%;
+  margin-top: 10px;
+}
+
+footer {
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (min-width: 650px) {
+  .product {
+    width: calc((100% - 28px) / 3);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+<a href="index.html">← KV Web Studio</a>
+<a href="#cart">Cart (<span id="count">0</span>)</a>
+</nav>
+
+<h1>KV Shop</h1>
+<p>Everyday essentials, all in one place.</p>
+</header>
+
+<main>
+
+<input id="search" type="search"
+placeholder="Search products..."
+aria-label="Search products"
+oninput="showProducts()">
+
+<h2>Our Products</h2>
+
+<div id="products" class="products"></div>
+
+<section id="cart">
+
+<h2>Your Cart</h2>
+
+<div id="items"></div>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<button id="checkoutButton" onclick="openCheckout()">
+Proceed to Checkout
+</button>
+
+<p>Demo only. No real orders or payments.</p>
+
+</section>
+
+<section id="checkout" hidden>
+
+<h2>Order Summary</h2>
+
+<div id="orderItems"></div>
+
+<h3>Total: ₹<span id="orderTotal">0</span></h3>
+
+<p>No payment or personal details needed.</p>
+
+<button id="orderButton" onclick="placeDemoOrder()">
+Place Demo Order
+</button>
+
+</section>
+
+<section id="receipt" hidden>
+
+<h2>Demo order confirmed!</h2>
+
+<p id="receiptText"></p>
+
+<p>No real order was placed.</p>
+
+</section>
+
+</main>
+
+<footer>KV Shop · Demo by KV Web Studio</footer>
+
+<script>
+
+var products = [
+  {
+    name: "Headphones",
+    price: 799,
+    icon: "🎧",
+    photo: "https://images.unsplash.com/photo-1613629758552-443027994609?w=500&fit=crop"
+  },
+  {
+    name: "Backpack",
+    price: 599,
+    icon: "🎒",
+    photo: "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=500&fit=crop"
+  },
+  {
+    name: "Watch",
+    price: 499,
+    icon: "⌚",
+    photo: "https://images.unsplash.com/photo-1611726422082-ba0b74fdcfca?w=500&fit=crop"
+  }
+];
+
+var cart = [0, 0, 0];
+
+try {
+  var saved = JSON.parse(localStorage.getItem("kvShopCart"));
+
+  if (Array.isArray(saved) &&
+      saved.length === products.length &&
+      saved.every(function(n) {
+        return typeof n === "number" &&
+          isFinite(n) &&
+          n >= 0 &&
+          Math.floor(n) === n;
+      })) {
+    cart = saved;
+  }
+} catch (e) {}
+
+function showProducts() {
+
+  var query = document.getElementById("search").value.toLowerCase();
+  var html = "";
+
+  products.forEach(function(p, i) {
+
+    if (p.name.toLowerCase().indexOf(query) !== -1) {
+
+      html += '<article class="product">' +
+      '<div class="photo">' + p.icon +
+      '<img src="' + p.photo + '" alt="' + p.name + '" onerror="this.style.display=\'none\'"></div>' +
+      '<div class="info"><h3>' + p.name + '</h3>' +
+      '<p>₹' + p.price + '</p>' +
+      '<button onclick="changeCart(' + i + ',1)">Add to Cart</button></div></article>';
+
+    }
+  });
+
+  document.getElementById("products").innerHTML =
+  html || "<p>No products found.</p>";
+}
+
+function changeCart(i, amount) {
+
+  cart[i] = Math.max(0, cart[i] + amount);
+
+  saveCart();
+  showCart();
+}
+
+function saveCart() {
+
+  try {
+    localStorage.setItem("kvShopCart", JSON.stringify(cart));
+  } catch (e) {}
+}
+
+function showCart() {
+
+  var html = "";
+  var summary = "";
+  var total = 0;
+  var count = 0;
+
+  products.forEach(function(p, i) {
+
+    if (cart[i] > 0) {
+
+      count += cart[i];
+      total += cart[i] * p.price;
+
+      summary += '<p>' + p.name + ' × ' +
+      cart[i] + ' — ₹' + (p.price * cart[i]) + '</p>';
+
+      html += '<div class="cart-row">' +
+      p.name + ' × ' + cart[i] +
+      ' — ₹' + (p.price * cart[i]) +
+      '<button aria-label="Add one" onclick="changeCart(' + i + ',1)">+</button>' +
+      '<button aria-label="Remove one" onclick="changeCart(' + i + ',-1)">−</button></div>';
+
+    }
+  });
+
+  document.getElementById("items").innerHTML =
+  html || "<p>Your cart is empty.</p>";
+
+  document.getElementById("count").textContent = count;
+  document.getElementById("total").textContent = total;
+
+  document.getElementById("orderItems").innerHTML = summary;
+  document.getElementById("orderTotal").textContent = total;
+
+  document.getElementById("checkoutButton").disabled = count === 0;
+  document.getElementById("orderButton").disabled = count === 0;
+
+  if (count === 0) {
+    document.getElementById("checkout").hidden = true;
+  }
+}
+
+function openCheckout() {
+
+  if (!cart.some(function(n) {
+    return n > 0;
+  })) return;
+
+  document.getElementById("receipt").hidden = true;
+  document.getElementById("checkout").hidden = false;
+  document.getElementById("checkout").scrollIntoView();
+}
+
+ function placeDemoOrder() {
+
+  var total = 0;
+  var count = 0;
+
+  products.forEach(function(p, i) {
+    total += p.price * cart[i];
+    count += cart[i];
+  });
+
+  if (!count) return;
+
+  document.getElementById("receiptText").textContent =
+    count + " item(s) · Demo total: ₹" + total;
+
+  cart = [0, 0, 0];
+
+  saveCart();
+  showCart();
+
+  document.getElementById("receipt").hidden = false;
+  document.getElementById("receipt").scrollIntoView();
+}
+
+showProducts();
+showCart();
+
+</script>
+
+</body>
+</html>
